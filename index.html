@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Конструктор User Persona</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #58d68d 0%, #28b463 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.5em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .score {
+            background: rgba(255,255,255,0.3);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2em;
+        }
+
+        .content {
+            padding: 40px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .start-screen {
+            text-align: center;
+        }
+
+        .start-screen h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .start-screen p {
+            color: #666;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .instruction-box {
+            background: linear-gradient(135deg, #f093fb15 0%, #f5576c15 100%);
+            border-left: 4px solid #f5576c;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .instruction-box h3 {
+            color: #f5576c;
+            margin-bottom: 15px;
+        }
+
+        .instruction-box ul {
+            color: #666;
+            padding-left: 25px;
+            line-height: 1.8;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #58d68d 0%, #28b463 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(88, 214, 141, 0.4);
+        }
+
+        .case-header {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+
+        .case-header h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+
+        .case-description {
+            color: #666;
+            font-size: 1.1em;
+            line-height: 1.6;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .builder-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .persona-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border: 3px solid #e0e0e0;
+        }
+
+        .persona-card h3 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.4em;
+        }
+
+        .persona-field {
+            margin-bottom: 20px;
+        }
+
+        .field-label {
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1em;
+        }
+
+        .drop-zone {
+            background: white;
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            min-height: 60px;
+            padding: 15px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .drop-zone.drag-over {
+            background: #e8f4f0;
+            border-color: #58d68d;
+            border-style: solid;
+        }
+
+        .drop-zone.filled {
+            border-color: #58d68d;
+            border-style: solid;
+            background: #e8f4f0;
+        }
+
+        .drop-zone.correct {
+            border-color: #28b463;
+            background: #d5f4e6;
+            animation: success 0.5s ease;
+        }
+
+        .drop-zone.incorrect {
+            border-color: #e74c3c;
+            background: #fadbd8;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes success {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .options-pool {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            border: 3px solid #e0e0e0;
+        }
+
+        .options-pool h3 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .options-section {
+            margin-bottom: 25px;
+        }
+
+        .options-section h4 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .draggable-option {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 25px;
+            cursor: move;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            user-select: none;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .draggable-option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .draggable-option.dragging {
+            opacity: 0.5;
+            transform: rotate(5deg);
+        }
+
+        .draggable-option.used {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .dropped-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 25px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .remove-btn {
+            background: rgba(255,255,255,0.3);
+            border: none;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.9em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background: rgba(255,255,255,0.5);
+            transform: scale(1.1);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .feedback {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            z-index: 1000;
+            max-width: 500px;
+            transition: transform 0.3s ease;
+        }
+
+        .feedback.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .feedback-emoji {
+            font-size: 5em;
+            margin-bottom: 20px;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 999;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+
+        .hint-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            color: #856404;
+        }
+
+        .hint-box strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        @media (max-width: 900px) {
+            .builder-container {
+                grid-template-columns: 1fr;
+            }
+            .content {
+                padding: 20px;
+            }
+        }
+
+        .content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .content::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+
+        .final-screen {
+            text-align: center;
+        }
+
+        .final-emoji {
+            font-size: 6em;
+            margin: 30px 0;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .score-breakdown {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 10px;
+        }
+
+        .score-item.perfect {
+            background: #d5f4e6;
+            border-left: 4px solid #28b463;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎨 Конструктор User Persona</h1>
+            <div class="score">⭐ <span id="scoreDisplay">0</span></div>
+        </div>
+
+        <div class="content">
+            <!-- Стартовый экран -->
+            <div class="screen active" id="startScreen">
+                <div class="start-screen">
+                    <h2>🚀 Научись создавать User Persona!</h2>
+                    <p>Собери портреты пользователей для двух VR-приложений, как конструктор Lego!</p>
+                    
+                    <div class="instruction-box">
+                        <h3>📋 Как играть:</h3>
+                        <ul>
+                            <li>Тебе дадут описание VR-приложения</li>
+                            <li>Собери User Persona — портрет того, кто будет им пользоваться</li>
+                            <li>Перетаскивай карточки из правой части в нужные поля слева</li>
+                            <li>Выбирай самые подходящие варианты!</li>
+                            <li>Будь внимателен — есть смешные и неправильные варианты 😄</li>
+                        </ul>
+                    </div>
+
+                    <p style="color: #999; font-size: 1em;">⏱️ Займёт 10-15 минут</p>
+                    <button class="btn" onclick="startCase(1)">Начать!</button>
+                </div>
+            </div>
+
+            <!-- Кейс 1 -->
+            <div class="screen" id="case1">
+                <div class="case-header">
+                    <h2>🦖 Кейс 1: VR-игра "Парк динозавров"</h2>
+                    <div class="case-description">
+                        <strong>Описание приложения:</strong> Образовательная VR-игра, где можно исследовать мир динозавров. Игрок гуляет по доисторическому лесу, наблюдает за динозаврами, изучает их повадки и получает интересные факты. Игра спокойная, без страшных сцен и сражений. Длительность одной сессии — 15-20 минут.
+                    </div>
+                </div>
+
+                <div class="hint-box">
+                    <strong>💡 Подсказка:</strong>
+                    Подумай: кому будет интересна спокойная образовательная игра про динозавров? Какого возраста? Что этот человек любит? Боится ли он VR?
+                </div>
+
+                <div class="builder-container">
+                    <div class="persona-card">
+                        <h3>👤 User Persona</h3>
+                        
+                        <div class="persona-field">
+                            <div class="field-label">👤 Имя и возраст:</div>
+                            <div class="drop-zone" data-case="1" data-field="name"></div>
+                        </div>
+
+                        <div class="persona-field">
+                            <div class="field-label">🎯 Интересы:</div>
+                            <div class="drop-zone" data-case="1" data-field="interest"></div>
+                        </div>
+
+                        <div class="persona-field">
+                            <div class="field-label">🥽 Опыт с VR:</div>
+                            <div class="drop-zone" data-case="1" data-field="experience"></div>
+                        </div>
+
+                        <div class="persona-field">
+                            <div class="field-label">✨ Цель:</div>
+                            <div class="drop-zone" data-case="1" data-field="goal"></div>
+                        </div>
+
+                        <div class="persona-field">
+                            <div class="field-label">😤 Проблемы (боли):</div>
+                            <div class="drop-zone" data-case="1" data-field="pain"></div>
+                        </div>
+
+                        <div class="persona-field">
+                            <div class="field-label">💪 Мотивация:</div>
+                            <div class="drop-zone" data-case="1" data-field="motivation"></div>
+                        </div>
+                    </div>
+
+                    <div class="options-pool">
+                        <h3>📦 Банк характеристик</h3>
+                        <p style="color: #666; margin-bottom: 20px; font-size: 0.95em;">Перетаскивай нужные варианты →</p>
+
+                        <div class="options-section">
+                            <h4>👤 Имя и возраст</h4>
+                            <div class="options-grid" id="nameOptions1"></div>
+                        </div>
+
+                        <div class="options-section">
+                            <h4>🎯 Интересы</h4>
+                            <div class="options-grid" id="interestOptions1"></div>
+                        </div>
+
+                        <div class="options-section">
+                            <h4>🥽 Опыт с VR</h4>
+                            <div class="options-grid" id="experienceOptions1"></div>
+                        </div>
+
+                        <div class="options-section">
+                            <h4>✨ Цели</h4>
+                            <div class="options-grid" id="goalOptions1"></div>
+                        </div>
+
+                        <div class="options-section">
+                            <h4>😤 Проблемы</h4>
+                            <div class="options-grid" id="painOptions1"></div>
+                        </div>
+
+                        <div class="options-section">
+                            <h4>💪 Мотивация</h4>
+                            <div class="options-grid" id="motivationOptions1"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="buttons">
+                    <button class="btn" onclick="checkCase(1)">Проверить ответ</button>
+                </div>
+            </div>
+
+            <!-- Кейс 2 -->
+            <div class="screen" id="case2">
+                <div class="case-header">
+                    <h2>🚀 Кейс 2: VR-тренажёр "Космонавт"</h2>
+                    <div class="case-description">
+                        <strong>Описание приложения:</strong> Профессиональный VR-тренажёр для обучения стыковке космических кораблей. Реалистичная симуляция с точными физическими расчётами. Сложное управление, требует концентрации и терпения. Используется в авиационных училищах и для подготовки будущих космонавтов. Сессии длятся 40-60 минут.
+                    </div>
+                </div>
+
+                <div class="hint-box">
+                    <strong>💡 Подсказка:</strong>
+                    Это серьёзный тренажёр! Кто будет им пользоваться? Ребёнок для развлечения или кто-то постарше с серьёзными целями? Нужен ли опыт с VR?
+                </div>
+
+                <div class="builder-container">
+                    <div class="persona-card">
+                        <h3>👤 User Persona</h3>
+                        
+                        <div class="persona-field">
+                            <div class="field-label">👤 Имя и возраст:</div>
+                            <div class="drop-zone" data-case="2" data-field="name"></div>
+                        </div>
+
+                        <div class="persona-field">
+                            <div class="field-label">🎯 Интересы:</div>
+                            <div class="drop-zone" data-case="2" data-field="interest"></div>
+                        </div>
+
+                        <div class="persona-field">
+                            <div class="field-label">🥽 Опыт с VR:</div>
+                            <div class="drop-zone" data-case="2" data-field="experience"></div>
+                        </div>
+
+                        <div class="persona-field">
+                            <div class="field-label">✨ Цель:</div>
+                            <div class="drop-zone" data-case="2" data-field="goal"></div>
+                        </div>
+
+                        <div class="persona-field">
+                            <div class="field-label">😤 Проблемы (боли):</div>
+                            <div class="drop-zone" data-case="2" data-field="pain"></div>
+                        </div>
+
+                        <div class="persona-field">
+                            <div class="field-label">💪 Мотивация:</div>
+                            <div class="drop-zone" data-case="2" data-field="motivation"></div>
+                        </div>
+                    </div>
+
+                    <div class="options-pool">
+                        <h3>📦 Банк характеристик</h3>
+                        <p style="color: #666; margin-bottom: 20px; font-size: 0.95em;">Перетаскивай нужные варианты →</p>
+
+                        <div class="options-section">
+                            <h4>👤 Имя и возраст</h4>
+                            <div class="options-grid" id="nameOptions2"></div>
+                        </div>
+
+                        <div class="options-section">
+                            <h4>🎯 Интересы</h4>
+                            <div class="options-grid" id="interestOptions2"></div>
+                        </div>
+
+                        <div class="options-section">
+                            <h4>🥽 Опыт с VR</h4>
+                            <div class="options-grid" id="experienceOptions2"></div>
+                        </div>
+
+                        <div class="options-section">
+                            <h4>✨ Цели</h4>
+                            <div class="options-grid" id="goalOptions2"></div>
+                        </div>
+
+                        <div class="options-section">
+                            <h4>😤 Проблемы</h4>
+                            <div class="options-grid" id="painOptions2"></div>
+                        </div>
+
+                        <div class="options-section">
+                            <h4>💪 Мотивация</h4>
+                            <div class="options-grid" id="motivationOptions2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="buttons">
+                    <button class="btn" onclick="checkCase(2)">Проверить ответ</button>
+                </div>
+            </div>
+
+            <!-- Финальный экран -->
+            <div class="screen" id="finalScreen">
+                <div class="final-screen">
+                    <div class="final-emoji">🎉</div>
+                    <h2>Поздравляем!</h2>
+                    <p style="font-size: 1.3em; color: #666; margin: 20px 0;">Ты собрал все User Personas!</p>
+
+                    <div class="score-breakdown">
+                        <h3 style="margin-bottom: 20px;">📊 Твои результаты:</h3>
+                        <div class="score-item" id="case1Result">
+                            <span>🦖 Кейс 1: Парк динозавров</span>
+                            <span style="font-weight: bold; color: #28b463;">- / 60 звёзд</span>
+                        </div>
+                        <div class="score-item" id="case2Result">
+                            <span>🚀 Кейс 2: Космонавт</span>
+                            <span style="font-weight: bold; color: #28b463;">- / 60 звёзд</span>
+                        </div>
+                        <div class="score-item" style="background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%); font-size: 1.2em;">
+                            <span><strong>💯 Итого:</strong></span>
+                            <span style="font-weight: bold; color: #667eea;"><span id="totalScore">0</span> / 120 звёзд</span>
+                        </div>
+                    </div>
+
+                    <div id="finalMessage"></div>
+
+                    <div class="buttons">
+                        <button class="btn" onclick="restart()">Пройти заново</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="overlay" id="overlay"></div>
+    <div class="feedback" id="feedback"></div>
+
+    <script>
+        const caseData = {
+            1: {
+                name: [
+                    { text: "Маша, 10 лет", correct: true },
+                    { text: "Дмитрий, 45 лет", correct: false },
+                    { text: "Бабушка Галя, 70 лет", correct: false },
+                    { text: "Малыш, 3 года", correct: false }
+                ],
+                interest: [
+                    { text: "Обожает динозавров, смотрит документалки", correct: true },
+                    { text: "Увлекается экстремальными видами спорта", correct: false },
+                    { text: "Любит вязать и смотреть сериалы", correct: false },
+                    { text: "Фанат хоррор-игр и страшилок", correct: false }
+                ],
+                experience: [
+                    { text: "Новичок, пробовала VR 1 раз в музее", correct: true },
+                    { text: "Профессионал, работает VR-разработчиком", correct: false },
+                    { text: "Никогда не видела VR-шлем", correct: false },
+                    { text: "Играет в VR каждый день по 5 часов", correct: false }
+                ],
+                goal: [
+                    { text: "Увидеть динозавров 'как живых' и узнать о них больше", correct: true },
+                    { text: "Стать профессиональным геймером", correct: false },
+                    { text: "Победить всех динозавров в битве", correct: false },
+                    { text: "Научиться программировать игры", correct: false }
+                ],
+                pain: [
+                    { text: "Боится страшных сцен, быстро устаёт от VR-шлема", correct: true },
+                    { text: "Жалуется что игры слишком простые", correct: false },
+                    { text: "Не может найти подходящий VR-шлем в магазине", correct: false },
+                    { text: "Родители не разрешают играть в динозавров", correct: false }
+                ],
+                motivation: [
+                    { text: "Любопытство! Хочет побывать в мире динозавров", correct: true },
+                    { text: "Зарабатывать деньги на стримах", correct: false },
+                    { text: "Произвести впечатление на друзей крутым геймплеем", correct: false },
+                    { text: "Готовится к экзамену по физике", correct: false }
+                ]
+            },
+            2: {
+                name: [
+                    { text: "Антон, 19 лет", correct: true },
+                    { text: "Петя, 8 лет", correct: false },
+                    { text: "Дедушка Вася, 75 лет", correct: false },
+                    { text: "Кот Барсик, 5 лет", correct: false }
+                ],
+                interest: [
+                    { text: "Учится в авиационном училище, мечтает стать космонавтом", correct: true },
+                    { text: "Любит мультики и играть в песочнице", correct: false },
+                    { text: "Увлекается кулинарией и выпечкой тортов", correct: false },
+                    { text: "Смотрит TikTok и танцует под модные треки", correct: false }
+                ],
+                experience: [
+                    { text: "Опытный, использует VR-симуляторы на учёбе", correct: true },
+                    { text: "Новичок, только слышал про VR", correct: false },
+                    { text: "Думает что VR — это волшебство", correct: false },
+                    { text: "Вообще не интересуется технологиями", correct: false }
+                ],
+                goal: [
+                    { text: "Освоить стыковку кораблей для будущей профессии", correct: true },
+                    { text: "Весело провести время с друзьями", correct: false },
+                    { text: "Собрать много лайков в Instagram", correct: false },
+                    { text: "Найти инопланетян в космосе", correct: false }
+                ],
+                pain: [
+                    { text: "Сложно без практики, боится ошибиться на реальном экзамене", correct: true },
+                    { text: "Не хватает времени на игры из-за уроков", correct: false },
+                    { text: "Шлем портит причёску", correct: false },
+                    { text: "Мама не разрешает долго играть", correct: false }
+                ],
+                motivation: [
+                    { text: "Серьёзная цель — стать космонавтом!", correct: true },
+                    { text: "Хочет выиграть турнир по киберспорту", correct: false },
+                    { text: "Родители заставляют учиться", correct: false },
+                    { text: "Просто скучно, нечем заняться", correct: false }
+                ]
+            }
+        };
+
+        let score = 0;
+        let caseScores = { 1: 0, 2: 0 };
+        let draggedElement = null;
+        let currentCase = 0;
+        let pendingCallback = null;
+
+        function startCase(caseNum) {
+            currentCase = caseNum;
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('case' + caseNum).classList.add('active');
+            initializeCase(caseNum);
+        }
+
+        function initializeCase(caseNum) {
+            const data = caseData[caseNum];
+            
+            Object.keys(data).forEach(field => {
+                const container = document.getElementById(field + 'Options' + caseNum);
+                if (!container) return;
+                container.innerHTML = '';
+                
+                data[field].forEach((option) => {
+                    const optionEl = document.createElement('div');
+                    optionEl.className = 'draggable-option';
+                    optionEl.draggable = true;
+                    optionEl.textContent = option.text;
+                    optionEl.dataset.field = field;
+                    optionEl.dataset.correct = option.correct;
+                    optionEl.dataset.case = caseNum;
+                    
+                    optionEl.addEventListener('dragstart', handleDragStart);
+                    optionEl.addEventListener('dragend', handleDragEnd);
+                    
+                    container.appendChild(optionEl);
+                });
+            });
+            
+            const dropZones = document.querySelectorAll('.drop-zone[data-case="' + caseNum + '"]');
+            dropZones.forEach(zone => {
+                zone.innerHTML = '';
+                zone.classList.remove('filled', 'correct', 'incorrect');
+                zone.addEventListener('dragover', handleDragOver);
+                zone.addEventListener('drop', handleDrop);
+                zone.addEventListener('dragleave', handleDragLeave);
+            });
+        }
+
+        function handleDragStart(e) {
+            if (this.classList.contains('used')) return;
+            draggedElement = this;
+            this.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+
+        function handleDragEnd(e) {
+            this.classList.remove('dragging');
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            this.classList.add('drag-over');
+            e.dataTransfer.dropEffect = 'move';
+        }
+
+        function handleDragLeave(e) {
+            this.classList.remove('drag-over');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+            
+            if (!draggedElement) return;
+            
+            const targetField = this.dataset.field;
+            const draggedField = draggedElement.dataset.field;
+            
+            if (targetField !== draggedField) {
+                showQuickFeedback('⚠️ Эта карточка не подходит для этого поля!');
+                return;
+            }
+            
+            if (this.children.length > 0) {
+                const existingItem = this.querySelector('.dropped-item');
+                if (existingItem) {
+                    const originalText = existingItem.textContent.replace('×', '').trim();
+                    const originalOption = Array.from(document.querySelectorAll('.draggable-option')).find(
+                        opt => opt.textContent === originalText && opt.dataset.field === targetField
+                    );
+                    if (originalOption) {
+                        originalOption.classList.remove('used');
+                    }
+                    existingItem.remove();
+                }
+            }
+            
+            const droppedItem = document.createElement('div');
+            droppedItem.className = 'dropped-item';
+            droppedItem.innerHTML = draggedElement.textContent + '<button class="remove-btn" onclick="removeItem(this)">×</button>';
+            droppedItem.dataset.correct = draggedElement.dataset.correct;
+            
+            this.appendChild(droppedItem);
+            this.classList.add('filled');
+            draggedElement.classList.add('used');
+            draggedElement = null;
+        }
+
+        function removeItem(btn) {
+            const droppedItem = btn.parentElement;
+            const dropZone = droppedItem.parentElement;
+            const text = droppedItem.textContent.replace('×', '').trim();
+            const field = dropZone.dataset.field;
+            
+            const originalOption = Array.from(document.querySelectorAll('.draggable-option')).find(
+                opt => opt.textContent === text && opt.dataset.field === field
+            );
+            
+            if (originalOption) {
+                originalOption.classList.remove('used');
+            }
+            
+            droppedItem.remove();
+            dropZone.classList.remove('filled', 'correct', 'incorrect');
+        }
+
+        function showQuickFeedback(message) {
+            const tempMsg = document.createElement('div');
+            tempMsg.style.cssText = 'position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #ff6b6b; color: white; padding: 15px 30px; border-radius: 25px; font-weight: bold; z-index: 10000; box-shadow: 0 5px 20px rgba(0,0,0,0.3);';
+            tempMsg.textContent = message;
+            document.body.appendChild(tempMsg);
+            setTimeout(function() { tempMsg.remove(); }, 2000);
+        }
+
+        function checkCase(caseNum) {
+            const dropZones = document.querySelectorAll('.drop-zone[data-case="' + caseNum + '"]');
+            let allFilled = true;
+            let correctCount = 0;
+            const totalFields = 6;
+            
+            dropZones.forEach(zone => {
+                const droppedItem = zone.querySelector('.dropped-item');
+                if (!droppedItem) {
+                    allFilled = false;
+                    return;
+                }
+                
+                const isCorrect = droppedItem.dataset.correct === 'true';
+                if (isCorrect) {
+                    zone.classList.add('correct');
+                    zone.classList.remove('incorrect');
+                    correctCount++;
+                } else {
+                    zone.classList.add('incorrect');
+                    zone.classList.remove('correct');
+                }
+            });
+            
+            if (!allFilled) {
+                showFeedback(false, 'Заполни все поля, чтобы проверить!', '🤔', null);
+                return;
+            }
+            
+            const earnedScore = correctCount * 10;
+            caseScores[caseNum] = earnedScore;
+            score = caseScores[1] + caseScores[2];
+            updateScore();
+            
+            if (correctCount === totalFields) {
+                const nextAction = function() {
+                    if (caseNum === 1) {
+                        startCase(2);
+                    } else {
+                        showFinalScreen();
+                    }
+                };
+                showFeedback(true, 'Идеально! Ты правильно собрал всю User Persona! +' + earnedScore + ' звёзд ⭐', '🎉', nextAction);
+            } else {
+                const percentage = Math.round((correctCount / totalFields) * 100);
+                let message = '';
+                if (percentage >= 80) {
+                    message = 'Отлично! ' + correctCount + ' из ' + totalFields + ' правильно! +' + earnedScore + ' звёзд ⭐<br><br>Проверь красные поля и попробуй исправить!';
+                } else if (percentage >= 50) {
+                    message = 'Неплохо! ' + correctCount + ' из ' + totalFields + ' правильно. +' + earnedScore + ' звёзд<br><br>Подумай ещё над красными полями!';
+                } else {
+                    message = correctCount + ' из ' + totalFields + ' правильно. +' + earnedScore + ' звёзд<br><br>Почитай описание приложения ещё раз и подумай, кому оно подойдёт!';
+                }
+                showFeedback(false, message, '💭', null);
+            }
+        }
+
+        function showFeedback(isSuccess, message, emoji, callback) {
+            const feedback = document.getElementById('feedback');
+            const overlay = document.getElementById('overlay');
+            
+            pendingCallback = callback;
+            
+            let buttonText = callback ? 'Продолжить' : 'Понятно!';
+            
+            feedback.innerHTML = '<div class="feedback-emoji">' + emoji + '</div>' +
+                '<h3>' + (isSuccess ? 'Отлично!' : 'Подумай ещё!') + '</h3>' +
+                '<p style="line-height: 1.6;">' + message + '</p>' +
+                '<button class="btn" onclick="handleFeedbackButton()">'+  buttonText + '</button>';
+            
+            overlay.classList.add('show');
+            feedback.classList.add('show');
+        }
+
+        function handleFeedbackButton() {
+            hideFeedback();
+            if (pendingCallback) {
+                pendingCallback();
+                pendingCallback = null;
+            }
+        }
+
+        function hideFeedback() {
+            document.getElementById('overlay').classList.remove('show');
+            document.getElementById('feedback').classList.remove('show');
+        }
+
+        function updateScore() {
+            document.getElementById('scoreDisplay').textContent = score;
+        }
+
+        function showFinalScreen() {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('finalScreen').classList.add('active');
+            
+            document.getElementById('case1Result').innerHTML = '<span>🦖 Кейс 1: Парк динозавров</span><span style="font-weight: bold; color: #28b463;">' + caseScores[1] + ' / 60 звёзд</span>';
+            document.getElementById('case2Result').innerHTML = '<span>🚀 Кейс 2: Космонавт</span><span style="font-weight: bold; color: #28b463;">' + caseScores[2] + ' / 60 звёзд</span>';
+            
+            if (caseScores[1] === 60) {
+                document.getElementById('case1Result').classList.add('perfect');
+            }
+            if (caseScores[2] === 60) {
+                document.getElementById('case2Result').classList.add('perfect');
+            }
+            
+            document.getElementById('totalScore').textContent = score;
+            
+            let finalMessage = '';
+            const percentage = (score / 120) * 100;
+            
+            if (percentage === 100) {
+                finalMessage = '<div style="background: linear-gradient(135deg, #58d68d15 0%, #28b46315 100%); padding: 25px; border-radius: 15px; margin-top: 20px;"><h3 style="color: #28b463; margin-bottom: 15px;">🏆 Идеальный результат!</h3><p style="color: #666; line-height: 1.6;">Ты безупречно собрал обе User Persona! Ты отлично понимаешь, как думать о пользователях. Теперь ты можешь создавать портреты пользователей для любых VR-приложений!</p></div>';
+            } else if (percentage >= 80) {
+                finalMessage = '<div style="background: #e8f4f8; padding: 25px; border-radius: 15px; margin-top: 20px;"><h3 style="color: #0077b6; margin-bottom: 15px;">🌟 Отличная работа!</h3><p style="color: #666; line-height: 1.6;">Ты хорошо разбираешься в User Persona! Продолжай практиковаться, и скоро будешь делать это идеально!</p></div>';
+            } else {
+                finalMessage = '<div style="background: #fff3cd; padding: 25px; border-radius: 15px; margin-top: 20px;"><h3 style="color: #856404; margin-bottom: 15px;">💪 Хорошее начало!</h3><p style="color: #666; line-height: 1.6;">Ты освоил основы User Persona! Попробуй пройти заново и обрати внимание на описание приложений — это поможет выбрать правильные варианты!</p></div>';
+            }
+            
+            document.getElementById('finalMessage').innerHTML = finalMessage;
+        }
+
+        function restart() {
+            score = 0;
+            caseScores = { 1: 0, 2: 0 };
+            currentCase = 0;
+            pendingCallback = null;
+            updateScore();
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('startScreen').classList.add('active');
+        }
+    </script>
+</body>
+</html>
